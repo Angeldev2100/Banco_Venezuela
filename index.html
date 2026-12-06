@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago Móvil BDV</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Variables de color */
+        :root {
+            --bg-principal: #303030;
+            --bg-input: #3d3d3d;
+            --morado-bdv: #682e8e;
+            --morado-hover: #7b35a8;
+            --texto-claro: #e0e0e0;
+            --texto-gris: #9e9e9e;
+            --borde-input: #555;
+            --gris-monto: #7a7a7a;
+        }
+        * {
+            box-sizing: border-box;
+            /* FORZAMOS LA FUENTE ROBOTO */
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            color: var(--texto-claro);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 420px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-principal);
+            position: relative;
+        }
+
+        /* =========================================
+           VISTA 1: FORMULARIO (INTACTO)
+           ========================================= */
+        #vista-formulario {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 20px;
+            border-bottom: 1px solid #444;
+            background-color: #2a2a2a;
+            padding-top: max(12px, env(safe-area-inset-top));
+        }
+
+        .header h1 { font-size: 18px; margin: 0; font-weight: 500; }
+        .header-icons { display: flex; gap: 15px; color: var(--texto-gris); }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 20px;
+            font-size: 13px;
+            align-items: center;
+        }
+
+        .toolbar-btn { display: flex; align-items: center; gap: 8px; color: var(--texto-claro); cursor: pointer; }
+        .icon-circle {
+            background-color: var(--morado-bdv); width: 28px; height: 28px;
+            border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 14px;
+        }
+
+        .form-content {
+            padding: 0 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            padding-bottom: 80px;
+        }
+
+        .input-group { margin-bottom: 8px; }
+        
+        .input-group label {
+            display: block; font-size: 12px; color: var(--texto-gris);
+            margin-bottom: 4px; margin-left: 5px;
+        }
+
+        .input-wrapper { display: flex; gap: 10px; }
+
+        .input-field {
+            width: 100%; background-color: var(--bg-input); border: 1px solid var(--borde-input);
+            border-radius: 8px; padding: 10px 12px;
+            color: var(--texto-claro); font-size: 14px; outline: none;
+        }
+
+        .input-field:focus { border-color: var(--morado-bdv); }
+
+        select.input-field {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239e9e9e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat; background-position: right 12px center; background-size: 14px;
+        }
+
+        .btn-doc {
+            background-color: var(--morado-bdv); border: none; border-radius: 8px; width: 45px;
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex; justify-content: center; gap: 15px; margin-top: 10px;
+        }
+
+        .btn-action {
+            background-color: var(--morado-bdv); color: white; border: none; border-radius: 8px;
+            padding: 10px 25px; font-size: 15px; font-weight: 500; cursor: pointer; min-width: 110px;
+        }
+
+        .limits {
+            text-align: center; color: var(--morado-bdv); font-size: 11px; margin-top: 10px; cursor: pointer;
+        }
+        .limits svg { width: 24px; height: 24px; fill: var(--morado-bdv); display: block; margin: 0 auto 4px auto; }
+
+        .bottom-nav {
+            position: absolute; bottom: 0; width: 100%; background-color: #2a2a2a;
+            display: flex; justify-content: space-around; padding: 8px 0; border-top: 1px solid #444;
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
+        }
+
+        .nav-item { display: flex; flex-direction: column; align-items: center; font-size: 10px; color: var(--texto-gris); cursor: pointer; }
+        .nav-item.active { color: var(--morado-bdv); }
+        .nav-item svg { width: 18px; height: 18px; margin-bottom: 3px; fill: currentColor; }
+
+        /* =========================================
+           VISTA 2: COMPROBANTE
+           ========================================= */
+        #vista-comprobante {
+            display: none; 
+            background-color: #242424; 
+            height: 100%;
+            flex-direction: column; 
+            position: relative; 
+            width: 100%;
+        }
+
+        .header-comprobante {
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            padding: 15px 20px; 
+            width: 100%;
+            padding-top: max(15px, env(safe-area-inset-top));
+        }
+        
+        .header-comprobante span:nth-child(2) {
+            font-size: 19px;
+            font-weight: 400;
+            color: #ffffff;
+        }
+
+        .header-comprobante .icon-btn { 
+            font-size: 24px; 
+            cursor: pointer; 
+            color: white; 
+            display: flex;
+            align-items: center;
+        }
+
+        /* Estilo para la flecha de volver (imagen) */
+        .back-arrow-img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+        }
+
+        .share-icon {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: white;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .comprobante-content {
+            padding: 0 5px; 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            flex-grow: 1; 
+        }
+
+        .datos-escalados {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transform: scale(0.85); 
+            transform-origin: top center; 
+            margin-top: 10px;
+        }
+
+        .logo-container { text-align: center; margin-bottom: -15px; }
+        .logo-container img { width: 100px; height: auto; margin-bottom: 10px; }
+        .titulo-personas { font-size: 20px; font-weight: 500; margin: 0; color: #ffffff; }
+
+        .check-container { text-align: center; margin: 10px 0 -5px 0; }
+        .check-icon { width: 55px; height: 55px; border-radius: 50%; object-fit: contain; }
+
+        .monto-box {
+            background-color: #7a7a7a; 
+            color: white; 
+            text-align: center;
+            padding: 15px; 
+            border-radius: 10px; 
+            font-size: 22px; 
+            font-weight: 500;
+            margin-bottom: 25px; 
+            width: 100%; 
+        }
+
+        .fila-datos {
+            display: flex; 
+            justify-content: space-between; 
+            margin-bottom: 16px; 
+            font-size: 16px; 
+            color: white;
+            align-items: center; 
+            width: 100%;
+        }
+        .fila-datos .label { font-weight: 600; color: white; }
+        .fila-datos .valor { 
+            text-align: right; 
+            font-weight: 400; 
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px; 
+        }
+
+        .copy-img { width: 18px; height: 18px; cursor: pointer; object-fit: contain; }
+
+        /* Flecha hacia abajo (imagen) */
+        .arrow-down-container { 
+            text-align: center; 
+            margin-top: 15px; 
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        .arrow-down-img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+            position: relative;
+            top: 140px;
+        }
+
+        /* Sección de toggles (FOOTER) */
+        .toggles-container {
+            border-top: 1px solid #333; 
+            padding: 15px 25px;
+            background-color: #242424; 
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+            width: 100%;
+            margin-top: auto;
+        }
+
+        .toggle-row { 
+            display: flex; 
+            align-items: center; 
+            justify-content: center;
+            margin-bottom: 15px; 
+            font-size: 15px; 
+            color: #ffffff; 
+        }
+        .toggle-row:last-child { margin-bottom: 5px; }
+
+        .switch { 
+            position: relative; 
+            display: inline-block; 
+            width: 44px; 
+            height: 24px; 
+            margin-right: 12px; 
+            flex-shrink: 0; 
+        }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider {
+            position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #555; transition: .4s; border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+            background-color: #ccc; transition: .4s; border-radius: 50%;
+        }
+        input:checked + .slider { background-color: var(--morado-bdv); }
+        input:checked + .slider:before { transform: translateX(20px); background-color: white; }
+
+        .home-indicator {
+            width: 120px; 
+            height: 4px; 
+            background-color: white; 
+            border-radius: 10px; 
+            margin: 10px auto 0 auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- =========================================
+             VISTA 1: FORMULARIO
+             ========================================= -->
+        <div id="vista-formulario">
+            <div class="header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 20px; cursor:pointer;">☰</span>
+                    <h1>PagomóvilBDV</h1>
+                </div>
+                <div class="header-icons">
+                    <span style="position: relative;">
+                        🔔
+                        <span style="position: absolute; top: -5px; right: -5px; background: red; color: white; font-size: 10px; border-radius: 50%; padding: 2px 4px;">279</span>
+                    </span>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="toolbar-btn">
+                    <div class="icon-circle">📄</div> Pegar datos
+                </div>
+                <div class="toolbar-btn">
+                    Leer datos <div class="icon-circle">📷</div>
+                </div>
+            </div>
+
+            <div class="form-content">
+                <div class="input-group">
+                    <label>Operación:</label>
+                    <select class="input-field" style="color: white;">
+                        <option>Personas</option>
+                        <option>Comercios</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>Documento:</label>
+                    <div class="input-wrapper">
+                        <input type="number" id="inputDocumento" class="input-field" placeholder="Documento:">
+                        <button class="btn-doc">
+                            <svg viewBox="0 0 24 24" width="22" height="22" fill="white"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Banco:</label>
+                    <select id="inputBanco" class="input-field">
+                        <option value="0156 - 100% BANCO">0156 - 100% BANCO</option>
+                        <option value="0172 - BANCAMIGA BANCO UNIVERSAL, C.A.">0172 - BANCAMIGA BANCO UNIVERSAL, C.A.</option>
+                        <option value="0114 - BANCARIBE">0114 - BANCARIBE</option>
+                        <option value="0171 - BANCO ACTIVO">0171 - BANCO ACTIVO</option>
+                        <option value="0102 - BANCO DE VENEZUELA">0102 - BANCO DE VENEZUELA</option>
+                        <option value="0128 - BANCO CARONÍ">0128 - BANCO CARONÍ</option>
+                        <option value="0163 - BANCO DEL TESORO">0163 - BANCO DEL TESORO</option>
+                        <option value="0175 - BANCO DIGITAL DE LOS TRABAJADORES, BANCO UNIVERSAL">0175 - BANCO DIGITAL DE LOS TRABAJADORES...</option>
+                        <option value="0115 - BANCO EXTERIOR">0115 - BANCO EXTERIOR</option>
+                        <option value="0151 - BANCO FONDO COMÚN">0151 - BANCO FONDO COMÚN</option>
+                        <option value="0105 - BANCO MERCANTIL">0105 - BANCO MERCANTIL</option>
+                        <option value="0191 - BANCO NACIONAL DE CREDITO">0191 - BANCO NACIONAL DE CREDITO</option>
+                        <option value="0138 - BANCO PLAZA">0138 - BANCO PLAZA</option>
+                        <option value="0137 - BANCO SOFITASA">0137 - BANCO SOFITASA</option>
+                        <option value="0104 - BANCO VENEZOLANO DE CREDITO">0104 - BANCO VENEZOLANO DE CREDITO</option>
+                        <option value="0168 - BANCRECER">0168 - BANCRECER</option>
+                        <option value="0134 - BANESCO">0134 - BANESCO</option>
+                        <option value="0177 - BANFANB">0177 - BANFANB</option>
+                        <option value="0146 - BANGENTE">0146 - BANGENTE</option>
+                        <option value="0174 - BANPLUS">0174 - BANPLUS</option>
+                        <option value="0108 - BBVA PROVINCIAL">0108 - BBVA PROVINCIAL</option>
+                        <option value="0157 - DELSUR BANCO UNIVERSAL">0157 - DELSUR BANCO UNIVERSAL</option>
+                        <option value="0601 - INSTITUTO MUNICIPAL DE CREDITO POPULAR">0601 - INSTITUTO MUNICIPAL DE CREDITO POPULAR</option>
+                        <option value="0178 - N58 BANCO DIGITAL BANCO MICROFINANCIERO S A">0178 - N58 BANCO DIGITAL BANCO MICROFINANCIERO S A</option>
+                        <option value="0169 - R4 BANCO MICROFINANCIERO C.A.">0169 - R4 BANCO MICROFINANCIERO C.A.</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Teléfono:</label>
+                    <input type="text" id="inputTelefono" class="input-field" placeholder="Teléfono:">
+                </div>
+
+                <div class="input-group">
+                    <label>Monto:</label>
+                    <input type="text" id="inputMonto" class="input-field" placeholder="Monto:">
+                </div>
+
+                <div class="input-group">
+                    <label>Concepto:</label>
+                    <input type="text" id="inputConcepto" class="input-field" placeholder="Concepto:">
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn-action" onclick="procesarPago()">Pagar</button>
+                    <button class="btn-action" onclick="limpiarFormulario()" style="background-color: transparent; border: 1px solid var(--morado-bdv);">Limpiar</button>
+                </div>
+
+                <div class="limits">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                    Límites de operaciones
+                </div>
+            </div>
+
+            <div class="bottom-nav">
+                <div class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg> Inicio
+                </div>
+                <div class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M6.99 11L3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/></svg> Transfer...
+                </div>
+                <div class="nav-item active">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg> Pagos
+                </div>
+                <div class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z"/></svg> Servicios
+                </div>
+                <div class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg> Divisas
+                </div>
+                <div class="nav-item">
+                    <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg> Tarjeta
+                </div>
+            </div>
+        </div>
+
+        <!-- =========================================
+             VISTA 2: COMPROBANTE
+             ========================================= -->
+        <div id="vista-comprobante">
+            <div class="header-comprobante">
+                <!-- Flecha de volver usando la imagen -->
+                <span class="icon-btn" onclick="volverAlFormulario()">
+                    <img src="flecha.png" alt="Volver" class="back-arrow-img">
+                </span>
+                <span><b>Comprobante de operación</b></span>
+                <span class="icon-btn">
+                    <svg class="share-icon" viewBox="0 0 24 24">
+                        <circle cx="18" cy="5" r="3"></circle>
+                        <circle cx="6" cy="12" r="3"></circle>
+                        <circle cx="18" cy="19" r="3"></circle>
+                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                    </svg>
+                </span>
+            </div>
+
+            <div class="comprobante-content">
+                <!-- Contenedor escalado -->
+                <div class="datos-escalados">
+                    <div class="logo-container">
+                        <img src="logo_vzla.png" alt="Logo BDV">
+                        <h2 class="titulo-personas"><b>PagomóvilBDV Personas</b></h2>
+                    </div>
+
+                    <div class="check-container">
+                        <img src="check_blanco.png" alt="Verificado" class="check-icon">
+                    </div>
+
+                    <div class="monto-box" id="verMonto"><b>0,00 Bs</b></div>
+
+                    <div class="fila-datos">
+                        <span class="label">Fecha:</span>
+                        <span class="valor" id="verFecha"></span>
+                    </div>
+                    <div class="fila-datos">
+                        <span class="label">Operación:</span>
+                        <span class="valor">
+                            <span id="verOperacion"></span>
+                            <img src="icono_copiar.png" alt="Copiar" class="copy-img" onclick="copiarOperacion()" title="Copiar número">
+                        </span>
+                    </div>
+                    <div class="fila-datos">
+                        <span class="label">Identificación:</span>
+                        <span class="valor" id="verIdentificacion"></span>
+                    </div>
+                    <div class="fila-datos">
+                        <span class="label">Origen:</span>
+                        <span class="valor">0102****3830</span>
+                    </div>
+                    <div class="fila-datos">
+                        <span class="label">Destino:</span>
+                        <span class="valor" id="verDestino"></span>
+                    </div>
+                    <div class="fila-datos">
+                        <span class="label">Banco:</span>
+                        <span class="valor" id="verBanco"></span>
+                    </div>
+
+                    <!-- Flecha hacia abajo usando la imagen (rotada) -->
+                    <div class="arrow-down-container">
+                        <img src="flecha.png" alt="Flecha abajo" class="arrow-down-img">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer con los toggles pegado al fondo -->
+            <div class="toggles-container">
+                <div class="toggle-row">
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                    Agregar Beneficiario
+                </div>
+                <div class="toggle-row">
+                    <label class="switch">
+                        <input type="checkbox">
+                        <span class="slider"></span>
+                    </label>
+                    Crear Acceso directo
+                </div>
+                <div class="home-indicator"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function generarNumeroOperacion() {
+            let numero = "00" + Math.floor(Math.random() * 9000000000) + 1000000000;
+            return numero.substring(0, 12); 
+        }
+
+        function obtenerFechaActual() {
+            const fecha = new Date();
+            const dia = String(fecha.getDate()).padStart(2, '0');
+            const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+            const anio = fecha.getFullYear();
+            return `${dia}/${mes}/${anio}`;
+        }
+
+        function procesarPago() {
+            let documento = document.getElementById('inputDocumento').value;
+            let banco = document.getElementById('inputBanco').value;
+            let telefono = document.getElementById('inputTelefono').value;
+            let monto = document.getElementById('inputMonto').value;
+
+            if(documento === "" || telefono === "" || monto === "") {
+                alert("Por favor, llena los campos de Documento, Teléfono y Monto.");
+                return;
+            }
+
+            document.getElementById('verMonto').innerText = monto + " Bs";
+            document.getElementById('verFecha').innerText = obtenerFechaActual();
+            document.getElementById('verOperacion').innerText = generarNumeroOperacion();
+            document.getElementById('verIdentificacion').innerText = documento;
+            document.getElementById('verDestino').innerText = telefono;
+            document.getElementById('verBanco').innerText = banco;
+
+            document.getElementById('vista-formulario').style.display = 'none';
+            document.getElementById('vista-comprobante').style.display = 'flex';
+        }
+
+        function limpiarFormulario() {
+            document.getElementById('inputDocumento').value = "";
+            document.getElementById('inputTelefono').value = "";
+            document.getElementById('inputMonto').value = "";
+            document.getElementById('inputConcepto').value = "";
+        }
+
+        function volverAlFormulario() {
+            document.getElementById('vista-comprobante').style.display = 'none';
+            document.getElementById('vista-formulario').style.display = 'flex';
+        }
+
+        function copiarOperacion() {
+            let texto = document.getElementById('verOperacion').innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                alert("¡Número de operación copiado!");
+            }).catch(err => {
+                console.error("Error al copiar: ", err);
+            });
+        }
+    </script>
+</body>
+</html>
